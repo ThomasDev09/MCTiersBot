@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Strikes{% endblock %}
+{% block content %}
+<h1>⚡ LT2 Strikes</h1>
+<div class="card">
+  <h2>Strike Records</h2>
+  <div class="scrollable">
+  <table>
+    <tr><th>User</th><th>Strikes</th><th>Defences</th><th>Can Retier</th><th>Last Updated</th></tr>
+    {% for r in records %}
+    <tr>
+      <td><code>{{ r.discord_id }}</code></td>
+      <td>
+        <span style="color:{% if r.strikes >= 3 %}var(--red){% elif r.strikes >= 2 %}var(--accent){% else %}var(--text){% endif %}">
+          {{ r.strikes }}/3
+        </span>
+      </td>
+      <td>
+        <span style="color:{% if r.defences >= 2 %}var(--green){% else %}var(--text){% endif %}">
+          {{ r.defences }}/2
+        </span>
+      </td>
+      <td>{% if r.can_retier %}<span style="color:var(--green)">✅ Yes</span>{% else %}No{% endif %}</td>
+      <td style="color:var(--muted);font-size:.8rem">{{ r.last_updated|string|truncate(16, True, '') }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" style="color:var(--muted)">No records</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+<div class="card">
+  <h2>Recent Strike Logs</h2>
+  <div class="scrollable">
+  <table>
+    <tr><th>User</th><th>Tier</th><th>Opponent</th><th>Result</th><th>Score</th><th>Date</th></tr>
+    {% for row in logs %}
+    <tr>
+      <td><code>{{ row.discord_id }}</code> — {{ row.username }}</td>
+      <td><span class="badge badge-{{ row.tier.lower() }}">{{ row.tier }}</span></td>
+      <td>{{ row.opponent_name }}</td>
+      <td><span style="color:{% if row.result == 'Win' %}var(--green){% else %}var(--red){% endif %}">{{ row.result }}</span></td>
+      <td>{{ row.score }}</td>
+      <td style="color:var(--muted);font-size:.8rem">{{ row.recorded_at|string|truncate(16, True, '') }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" style="color:var(--muted)">No logs</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

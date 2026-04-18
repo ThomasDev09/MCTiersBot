@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Select Server{% endblock %}
+{% block content %}
+<h1>⚔️ TierTestingBot Dashboard</h1>
+{% if guilds %}
+<div class="card">
+  <h2>Select a Server</h2>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem;">
+    {% for g in guilds %}
+    <a href="{{ url_for('dashboard', guild_id=g.id) }}" style="text-decoration:none">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;display:flex;align-items:center;gap:.75rem;transition:.2s;min-width:200px" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+        {% if g.icon %}
+        <img src="{{ g.icon }}" style="width:40px;height:40px;border-radius:50%">
+        {% else %}
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--accent2);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff">{{ g.name[0] }}</div>
+        {% endif %}
+        <div>
+          <div style="font-weight:600;color:var(--text)">{{ g.name }}</div>
+          <div style="font-size:.75rem;color:var(--muted)">{{ 'Configured ✅' if g.in_db else 'Not configured yet' }}</div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <p style="color:var(--muted)">No servers found. Make sure the bot is running and has joined your server.</p>
+</div>
+{% endif %}
+{% endblock %}

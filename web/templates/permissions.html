@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Permissions{% endblock %}
+{% block content %}
+<h1>🔐 Command Permissions</h1>
+<p style="color:var(--muted);margin-bottom:1.5rem">Set which roles can use each command. If no roles are set, everyone can use it.</p>
+<div class="card">
+  <div class="scrollable">
+  <table>
+    <tr><th>Command</th><th>Allowed Roles</th><th>Add Role</th><th>Remove Role</th></tr>
+    {% for cmd in commands %}
+    <tr>
+      <td><code>/{{ cmd }}</code></td>
+      <td>
+        {% if perms[cmd] %}
+          {% for rid in perms[cmd] %}
+            {% set found = namespace(name=none) %}
+            {% for r in roles %}{% if r.id|int == rid %}{% set found.name = r.name %}{% endif %}{% endfor %}
+            <span class="badge" style="background:var(--surface2);color:var(--text);margin:.1rem">@{{ found.name or rid }}</span>
+          {% endfor %}
+        {% else %}
+          <span style="color:var(--muted);font-size:.82rem">Everyone</span>
+        {% endif %}
+      </td>
+      <td>
+        <form method="POST" action="{{ url_for('set_permission', guild_id=guild_id) }}" style="display:flex;gap:.4rem">
+          <input type="hidden" name="command" value="{{ cmd }}">
+          <input type="hidden" name="action" value="add">
+          <select name="role_id" style="width:160px">
+            <option value="">Select role...</option>
+            {% for r in roles %}<option value="{{ r.id }}">@{{ r.name }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-success btn-sm">+ Add</button>
+        </form>
+      </td>
+      <td>
+        <form method="POST" action="{{ url_for('set_permission', guild_id=guild_id) }}" style="display:flex;gap:.4rem">
+          <input type="hidden" name="command" value="{{ cmd }}">
+          <input type="hidden" name="action" value="remove">
+          <select name="role_id" style="width:160px">
+            <option value="">Select role...</option>
+            {% for rid in perms[cmd] %}
+              {% set found = namespace(name=none) %}
+              {% for r in roles %}{% if r.id|int == rid %}{% set found.name = r.name %}{% endif %}{% endfor %}
+              <option value="{{ rid }}">@{{ found.name or rid }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-danger btn-sm">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

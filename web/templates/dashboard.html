@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}{{ guild_info.get('name', guild_id) }}{% endblock %}
+{% block content %}
+
+{% macro channel_select(name, current, channels) %}
+<select name="{{ name }}" style="width:100%;margin-top:.25rem">
+  <option value="0">— Not set —</option>
+  {% for ch in channels %}
+  <option value="{{ ch.id }}" {% if current == ch.id|int %}selected{% endif %}>#{{ ch.name }}</option>
+  {% endfor %}
+</select>
+{% endmacro %}
+
+{% macro category_select(name, current, categories) %}
+<select name="{{ name }}" style="width:100%;margin-top:.25rem">
+  <option value="0">— Not set —</option>
+  {% for cat in categories %}
+  <option value="{{ cat.id }}" {% if current == cat.id|int %}selected{% endif %}>📁 {{ cat.name }}</option>
+  {% endfor %}
+</select>
+{% endmacro %}
+
+{% macro role_select(name, current, roles) %}
+<select name="{{ name }}" style="width:100%;margin-top:.25rem">
+  <option value="0">— Not set —</option>
+  {% for r in roles %}
+  <option value="{{ r.id }}" {% if current == r.id|int %}selected{% endif %}>@{{ r.name }}</option>
+  {% endfor %}
+</select>
+{% endmacro %}
+
+<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+  {% if guild_info.get('icon') %}
+  <img src="https://cdn.discordapp.com/icons/{{ guild_id }}/{{ guild_info.icon }}.png" style="width:48px;height:48px;border-radius:50%">
+  {% endif %}
+  <h1 style="margin:0">{{ guild_info.get('name', guild_id) }}</h1>
+</div>
+
+<div class="grid3">
+  <div class="stat-card"><div class="num">{{ tierlist|length }}</div><div class="label">Ranked Players</div></div>
+  <div class="stat-card"><div class="num">{{ promotions|length }}</div><div class="label">Recent Promotions</div></div>
+  <div class="stat-card"><div class="num">{{ leaderboard|length }}</div><div class="label">Staff on Leaderboard</div></div>
+</div>
+
+<div class="card">
+  <h2>⚙️ Server Config</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:1.5rem">Channels and roles are pulled live from your Discord server.</p>
+  <form method="POST" action="{{ url_for('save_config', guild_id=guild_id) }}">
+    <h3 style="color:var(--accent);font-size:1rem;margin-bottom:1rem">📺 Channels</h3>
+    <div class="grid2" style="gap:1rem;margin-bottom:1.5rem">
+      <div><label style="font-size:.8rem;color:var(--muted)">Log Channel</label>{{ channel_select('log_channel', cfg.get('log_channel', 0), channels) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Results Channel</label>{{ channel_select('results_channel', cfg.get('results_channel', 0), channels) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Queue Channel — NA</label>{{ channel_select('queue_channel_na', cfg.get('queue_channel_na', 0), channels) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Queue Channel — EU</label>{{ channel_select('queue_channel_eu', cfg.get('queue_channel_eu', 0), channels) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Queue Channel — AS</label>{{ channel_select('queue_channel_as', cfg.get('queue_channel_as', 0), channels) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Staff Updates Channel</label>{{ channel_select('staff_updates_channel', cfg.get('staff_updates_channel', 0), channels) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Points Log Channel</label>{{ channel_select('points_log_channel', cfg.get('points_log_channel', 0), channels) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Tester Alert Channel</label>{{ channel_select('tester_alert_channel', cfg.get('tester_alert_channel', 0), channels) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Strikes Forum</label>{{ channel_select('strikes_forum', cfg.get('strikes_forum', 0), channels) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Signup / Waitlist Channel</label>{{ channel_select('signup_channel', cfg.get('signup_channel', 0), channels) }}</div>
+    </div>
+    <h3 style="color:var(--accent);font-size:1rem;margin-bottom:1rem">📁 Categories</h3>
+    <div class="grid2" style="gap:1rem;margin-bottom:1.5rem">
+      <div><label style="font-size:.8rem;color:var(--muted)">High Ticket Category</label>{{ category_select('high_ticket_category', cfg.get('high_ticket_category', 0), categories) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">LT2 Ticket Category</label>{{ category_select('lt2_ticket_category', cfg.get('lt2_ticket_category', 0), categories) }}</div>
+    </div>
+    <h3 style="color:var(--accent);font-size:1rem;margin-bottom:1rem">🎭 Roles</h3>
+    <div class="grid2" style="gap:1rem;margin-bottom:1.5rem">
+      <div><label style="font-size:.8rem;color:var(--muted)">Admin Role</label>{{ role_select('admin_role', cfg.get('admin_role', 0), roles) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Staff Role</label>{{ role_select('staff_role', cfg.get('staff_role', 0), roles) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">HT1 Role</label>{{ role_select('ht1_role', cfg.get('ht1_role', 0), roles) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">LT1 Role</label>{{ role_select('lt1_role', cfg.get('lt1_role', 0), roles) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">HT2 Role</label>{{ role_select('ht2_role', cfg.get('ht2_role', 0), roles) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">LT2 Role</label>{{ role_select('lt2_role', cfg.get('lt2_role', 0), roles) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">HT3 Role</label>{{ role_select('ht3_role', cfg.get('ht3_role', 0), roles) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">LT3 Role</label>{{ role_select('lt3_role', cfg.get('lt3_role', 0), roles) }}</div>
+      <div><label style="font-size:.8rem;color:var(--muted)">Waitlist Role</label>{{ role_select('waitlist_role', cfg.get('waitlist_role', 0), roles) }}</div>
+    </div>
+    <h3 style="color:var(--accent);font-size:1rem;margin-bottom:1rem">⏱️ Cooldowns</h3>
+    <div class="grid2" style="gap:1rem;margin-bottom:1.5rem">
+      <div>
+        <label style="font-size:.8rem;color:var(--muted)">Standard Test Cooldown (days)</label>
+        <input name="cooldown_days" value="{{ cfg.get('cooldown_days', 7) }}" style="width:100%;margin-top:.25rem">
+      </div>
+      <div>
+        <label style="font-size:.8rem;color:var(--muted)">HT3 Test Cooldown (days)</label>
+        <input name="cooldown_ht3_days" value="{{ cfg.get('cooldown_ht3_days', 14) }}" style="width:100%;margin-top:.25rem">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">💾 Save Config</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>📈 Recent Promotions / Demotions</h2>
+  <div class="scrollable">
+  <table>
+    <tr><th>User</th><th>From</th><th>To</th><th>By</th><th>Date</th></tr>
+    {% for p in promotions %}
+    <tr>
+      <td><code>{{ p.discord_id }}</code> — {{ p.username }}</td>
+      <td><span class="badge badge-{{ (p.old_tier or 'unranked').lower() }}">{{ p.old_tier or 'Unranked' }}</span></td>
+      <td><span class="badge badge-{{ p.new_tier.lower() }}">{{ p.new_tier }}</span></td>
+      <td><code>{{ p.promoted_by }}</code></td>
+      <td style="color:var(--muted);font-size:.8rem">{{ p.promoted_at|string|truncate(16, True, '') }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" style="color:var(--muted)">No promotions logged</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>⚡ LT2+ Strike Records</h2>
+  <div class="scrollable">
+  <table>
+    <tr><th>User</th><th>Strikes</th><th>Defences</th><th>Can Retier</th><th>Last Updated</th></tr>
+    {% for r in strikes %}
+    <tr>
+      <td><code>{{ r.discord_id }}</code></td>
+      <td><span style="color:{% if r.strikes >= 3 %}var(--red){% elif r.strikes >= 2 %}var(--accent){% else %}var(--text){% endif %}">{{ r.strikes }}/3</span></td>
+      <td><span style="color:{% if r.defences >= 2 %}var(--green){% else %}var(--text){% endif %}">{{ r.defences }}/2</span></td>
+      <td>{% if r.can_retier %}<span style="color:var(--green)">✅ Yes</span>{% else %}No{% endif %}</td>
+      <td style="color:var(--muted);font-size:.8rem">{{ r.last_updated|string|truncate(16, True, '') }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" style="color:var(--muted)">No strike records</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🔍 Audit Log</h2>
+  <div class="scrollable">
+  <table>
+    <tr><th>Time</th><th>Action</th><th>Actor</th><th>Target</th><th>Details</th></tr>
+    {% for row in audit %}
+    <tr>
+      <td style="font-size:.78rem;color:var(--muted)">{{ row.logged_at|string|truncate(16, True, '') }}</td>
+      <td><code>{{ row.action }}</code></td>
+      <td><code>{{ row.actor_id }}</code></td>
+      <td><code>{{ row.target_id or '—' }}</code></td>
+      <td style="color:var(--muted);font-size:.82rem">{{ row.details or '—' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" style="color:var(--muted)">No audit entries</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}
